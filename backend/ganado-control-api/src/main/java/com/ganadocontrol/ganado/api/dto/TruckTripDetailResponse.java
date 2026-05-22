@@ -8,6 +8,7 @@ public class TruckTripDetailResponse {
     private TruckTripSummaryResponse summary;
     private List<CattleResponse> cattle;
     private List<CattleProcessingResponse> processing;
+    private List<CommercialUnitResponse> commercialUnits;
     private List<CattleButcheringResponse> butchering;
     private List<CattleByProductResponse> byProducts;
 
@@ -41,6 +42,14 @@ public class TruckTripDetailResponse {
 
     public void setProcessing(List<CattleProcessingResponse> processing) {
         this.processing = processing;
+    }
+
+    public List<CommercialUnitResponse> getCommercialUnits() {
+        return commercialUnits;
+    }
+
+    public void setCommercialUnits(List<CommercialUnitResponse> commercialUnits) {
+        this.commercialUnits = commercialUnits;
     }
 
     public List<CattleButcheringResponse> getButchering() {

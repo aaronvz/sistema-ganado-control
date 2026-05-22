@@ -2,7 +2,6 @@ package com.ganadocontrol.ganado.service;
 
 import com.ganadocontrol.ganado.common.exception.ConflictException;
 import com.ganadocontrol.ganado.common.exception.NotFoundException;
-import com.ganadocontrol.ganado.domain.butchering.CattleButchering;
 import com.ganadocontrol.ganado.domain.cattle.Cattle;
 import com.ganadocontrol.ganado.domain.processing.CattleProcessing;
 import com.ganadocontrol.ganado.domain.trucktrip.TruckTrip;
@@ -13,7 +12,6 @@ import com.ganadocontrol.ganado.repository.TruckTripRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -25,16 +23,24 @@ public class TruckTripCloseValidationService {
     private final TruckTripRepository truckTripRepository;
     private final CattleRepository cattleRepository;
     private final CattleProcessingRepository processingRepository;
+    private final TruckTripCommercialValidationService commercialValidationService;
+
+    // TODO Phase 1.1:
+    // Legacy dependency retained temporarily for backward compatibility.
+    // Functional flow moved to cattle_commercial_unit.
+    @SuppressWarnings("unused")
     private final CattleButcheringRepository butcheringRepository;
 
     public TruckTripCloseValidationService(TruckTripRepository truckTripRepository,
                                            CattleRepository cattleRepository,
                                            CattleProcessingRepository processingRepository,
-                                           CattleButcheringRepository butcheringRepository) {
+                                           CattleButcheringRepository butcheringRepository,
+                                           TruckTripCommercialValidationService commercialValidationService) {
         this.truckTripRepository = truckTripRepository;
         this.cattleRepository = cattleRepository;
         this.processingRepository = processingRepository;
         this.butcheringRepository = butcheringRepository;
+        this.commercialValidationService = commercialValidationService;
     }
 
     @Transactional(readOnly = true)
@@ -52,41 +58,43 @@ public class TruckTripCloseValidationService {
         }
 
         List<CattleProcessing> processingList = processingRepository.findByCattleTruckTripId(truckTripId);
-        List<CattleButchering> butcheringList = butcheringRepository.findByCattleTruckTripId(truckTripId);
-
         Map<Long, CattleProcessing> processingByCattleId = processingList.stream()
                 .collect(Collectors.toMap(p -> p.getCattle().getId(), Function.identity()));
-
-        Map<Long, CattleButchering> butcheringByCattleId = butcheringList.stream()
-                .collect(Collectors.toMap(b -> b.getCattle().getId(), Function.identity()));
 
         for (Cattle cattle : cattleList) {
             Long cattleId = cattle.getId();
 
-            CattleProcessing processing = processingByCattleId.get(cattleId);
-            if (processing == null) {
-                throw new ConflictException(
-                        "No se puede cerrar el camión porque la res " + cattle.getCattleNumber() + " no tiene processing"
-                );
-            }
-
-            CattleButchering butchering = butcheringByCattleId.get(cattleId);
-            if (butchering == null) {
-                throw new ConflictException(
-                        "No se puede cerrar el camión porque la res " + cattle.getCattleNumber() + " no tiene butchering"
-                );
-            }
-
-            BigDecimal totalButchering = butchering.getFrontLbs()
-                    .add(butchering.getMiddleLbs())
-                    .add(butchering.getRearLbs());
-
-            if (totalButchering.compareTo(processing.getProcessedWeightLbs()) != 0) {
+            if (!processingByCattleId.containsKey(cattleId)) {
                 throw new ConflictException(
                         "No se puede cerrar el camión porque la res " + cattle.getCattleNumber()
-                                + " tiene despiece que no cuadra con el peso procesado"
-                );
+                                + " no tiene processing");
             }
+
+            // Phase 1.1: commercial unit combination and weight validation per cattle.
+            // Throws BadRequestException with clear message if incomplete.
+            commercialValidationService.validateCattleCommercialCompletion(cattleId);
         }
+
+        // Legacy butchering validation — retained but no longer enforced at close.
+        // TODO Phase 1.1:
+        // Legacy endpoint retained temporarily for backward compatibility.
+        // Functional flow moved to cattle_commercial_unit.
+        //
+        // List<CattleButchering> butcheringList = butcheringRepository.findByCattleTruckTripId(truckTripId);
+        // Map<Long, CattleButchering> butcheringByCattleId = butcheringList.stream()
+        //         .collect(Collectors.toMap(b -> b.getCattle().getId(), Function.identity()));
+        // for (Cattle cattle : cattleList) {
+        //     CattleButchering butchering = butcheringByCattleId.get(cattle.getId());
+        //     if (butchering == null) {
+        //         throw new ConflictException("La res " + cattle.getCattleNumber() + " no tiene butchering");
+        //     }
+        //     BigDecimal totalButchering = butchering.getFrontLbs()
+        //             .add(butchering.getMiddleLbs())
+        //             .add(butchering.getRearLbs());
+        //     if (totalButchering.compareTo(processingByCattleId.get(cattle.getId()).getProcessedWeightLbs()) != 0) {
+        //         throw new ConflictException("La res " + cattle.getCattleNumber()
+        //                 + " tiene despiece que no cuadra con el peso procesado");
+        //     }
+        // }
     }
 }

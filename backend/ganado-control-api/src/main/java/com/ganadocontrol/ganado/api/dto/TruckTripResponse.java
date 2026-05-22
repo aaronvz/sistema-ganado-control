@@ -13,7 +13,9 @@ public class TruckTripResponse {
     private BigDecimal slaughterCost;
     private String notes;
     private String status;
+    private BigDecimal menudoPricePerCattle;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     public Long getId() {
         return id;
@@ -71,11 +73,27 @@ public class TruckTripResponse {
         this.status = status;
     }
 
+    public BigDecimal getMenudoPricePerCattle() {
+        return menudoPricePerCattle;
+    }
+
+    public void setMenudoPricePerCattle(BigDecimal menudoPricePerCattle) {
+        this.menudoPricePerCattle = menudoPricePerCattle;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

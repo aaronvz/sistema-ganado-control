@@ -108,30 +108,27 @@ public class CattleProcessingService {
         if (processedWeightLbs.compareTo(liveWeightLbs) > 0) {
             throw new BadRequestException("El peso procesado no puede ser mayor que el peso en pie");
         }
-
-        BigDecimal yieldPercent = CattleProcessingResponse.calculateYieldPercent(processedWeightLbs, liveWeightLbs);
-
-        if (yieldPercent.compareTo(MIN_EXPECTED_YIELD) < 0 || yieldPercent.compareTo(MAX_EXPECTED_YIELD) > 0) {
-            throw new BadRequestException(
-                    "El rendimiento calculado (" + yieldPercent + "%) está fuera del rango esperado de 59% a 60%"
-            );
-        }
     }
 
     private CattleProcessingResponse mapToResponse(CattleProcessing entity) {
+        BigDecimal liveWeightLbs = entity.getCattle().getLiveWeightLbs();
+        BigDecimal processedWeightLbs = entity.getProcessedWeightLbs();
+        BigDecimal yieldPercent = CattleProcessingResponse.calculateYieldPercent(processedWeightLbs, liveWeightLbs);
+
+        boolean yieldAlert = yieldPercent.compareTo(MIN_EXPECTED_YIELD) < 0
+                || yieldPercent.compareTo(MAX_EXPECTED_YIELD) > 0;
+
         CattleProcessingResponse response = new CattleProcessingResponse();
         response.setId(entity.getId());
         response.setCattleId(entity.getCattle().getId());
         response.setTruckTripId(entity.getCattle().getTruckTrip().getId());
-        response.setLiveWeightLbs(entity.getCattle().getLiveWeightLbs());
-        response.setProcessedWeightLbs(entity.getProcessedWeightLbs());
-        response.setProcessingYieldPercent(
-                CattleProcessingResponse.calculateYieldPercent(
-                        entity.getProcessedWeightLbs(),
-                        entity.getCattle().getLiveWeightLbs()
-                )
-        );
+        response.setLiveWeightLbs(liveWeightLbs);
+        response.setProcessedWeightLbs(processedWeightLbs);
+        response.setProcessingYieldPercent(yieldPercent);
+        response.setYieldAlert(yieldAlert);
+        response.setYieldAlertMessage(yieldAlert ? "Rendimiento fuera del rango esperado 59%–60%" : null);
         response.setCreatedAt(entity.getCreatedAt());
+        response.setUpdatedAt(entity.getUpdatedAt());
         return response;
     }
 }

@@ -13,6 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+// TODO Phase 1.1:
+// Legacy service retained temporarily for backward compatibility.
+// Functional flow moved to cattle_commercial_unit.
 @Service
 public class CattleByProductService {
 

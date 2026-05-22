@@ -12,7 +12,10 @@ public class CattleProcessingResponse {
     private BigDecimal liveWeightLbs;
     private BigDecimal processedWeightLbs;
     private BigDecimal processingYieldPercent;
+    private Boolean yieldAlert;
+    private String yieldAlertMessage;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     public Long getId() {
         return id;
@@ -62,12 +65,36 @@ public class CattleProcessingResponse {
         this.processingYieldPercent = processingYieldPercent;
     }
 
+    public Boolean getYieldAlert() {
+        return yieldAlert;
+    }
+
+    public void setYieldAlert(Boolean yieldAlert) {
+        this.yieldAlert = yieldAlert;
+    }
+
+    public String getYieldAlertMessage() {
+        return yieldAlertMessage;
+    }
+
+    public void setYieldAlertMessage(String yieldAlertMessage) {
+        this.yieldAlertMessage = yieldAlertMessage;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     public static BigDecimal calculateYieldPercent(BigDecimal processedWeightLbs, BigDecimal liveWeightLbs) {

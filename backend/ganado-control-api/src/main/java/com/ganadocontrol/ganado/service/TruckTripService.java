@@ -33,6 +33,7 @@ public class TruckTripService {
         entity.setSlaughterCost(request.getSlaughterCost());
         entity.setNotes(request.getNotes());
         entity.setStatus(request.getStatus());
+        entity.setMenudoPricePerCattle(request.getMenudoPricePerCattle());
 
         TruckTrip saved = repository.save(entity);
         return mapToResponse(saved);
@@ -62,6 +63,7 @@ public class TruckTripService {
         entity.setSlaughterCost(request.getSlaughterCost());
         entity.setNotes(request.getNotes());
         entity.setStatus(request.getStatus());
+        entity.setMenudoPricePerCattle(request.getMenudoPricePerCattle());
 
         TruckTrip saved = repository.save(entity);
         return mapToResponse(saved);
@@ -103,7 +105,9 @@ public class TruckTripService {
         response.setSlaughterCost(entity.getSlaughterCost());
         response.setNotes(entity.getNotes());
         response.setStatus(entity.getStatus());
+        response.setMenudoPricePerCattle(entity.getMenudoPricePerCattle());
         response.setCreatedAt(entity.getCreatedAt());
+        response.setUpdatedAt(entity.getUpdatedAt());
         return response;
     }
 }

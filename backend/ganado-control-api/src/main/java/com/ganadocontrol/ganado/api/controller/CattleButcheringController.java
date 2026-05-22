@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// TODO Phase 1.1:
+// Legacy endpoint retained temporarily for backward compatibility.
+// Functional flow moved to cattle_commercial_unit.
 @RestController
 @RequestMapping("/api/butchering")
 public class CattleButcheringController {

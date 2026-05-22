@@ -31,6 +31,10 @@ public class TruckTripUpdateRequest {
     @Size(max = 30)
     private String status;
 
+    @NotNull
+    @DecimalMin(value = "0.00")
+    private BigDecimal menudoPricePerCattle;
+
     public LocalDate getTripDate() {
         return tripDate;
     }
@@ -77,5 +81,13 @@ public class TruckTripUpdateRequest {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public BigDecimal getMenudoPricePerCattle() {
+        return menudoPricePerCattle;
+    }
+
+    public void setMenudoPricePerCattle(BigDecimal menudoPricePerCattle) {
+        this.menudoPricePerCattle = menudoPricePerCattle;
     }
 }

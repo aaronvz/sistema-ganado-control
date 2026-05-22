@@ -31,6 +31,9 @@ public class TruckTrip {
     @Column(name = "status", nullable = false, length = 30)
     private String status;
 
+    @Column(name = "menudo_price_per_cattle", nullable = false, precision = 12, scale = 2)
+    private BigDecimal menudoPricePerCattle;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -44,6 +47,9 @@ public class TruckTrip {
             createdAt = now;
         }
         updatedAt = now;
+        if (menudoPricePerCattle == null) {
+            menudoPricePerCattle = BigDecimal.ZERO;
+        }
     }
 
     @PreUpdate
@@ -101,6 +107,14 @@ public class TruckTrip {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public BigDecimal getMenudoPricePerCattle() {
+        return menudoPricePerCattle;
+    }
+
+    public void setMenudoPricePerCattle(BigDecimal menudoPricePerCattle) {
+        this.menudoPricePerCattle = menudoPricePerCattle;
     }
 
     public LocalDateTime getCreatedAt() {
