@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: ganado-control-api
+  profiles:
+    active: dev

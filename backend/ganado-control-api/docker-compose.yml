@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: ganado-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ganado
+      POSTGRES_USER: ganado
+      POSTGRES_PASSWORD: ganado123
+    volumes:
+      - ganado_pgdata:/var/lib/postgresql/data
+
+volumes:
+  ganado_pgdata:

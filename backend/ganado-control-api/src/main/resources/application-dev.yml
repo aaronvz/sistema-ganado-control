@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ganado
+    username: ganado
+    password: ganado123
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+
+app:
+  security:
+    jwt:
+      secret: "CAMBIAR_ESTA_CLAVE_LARGA_EN_PROD"
+      expiration-minutes: 240
